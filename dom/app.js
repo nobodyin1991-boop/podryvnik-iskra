@@ -157,7 +157,7 @@ function orbPose(o, p) { const a = o.az * Math.PI / 180, e = o.el * Math.PI / 18
 const m4 = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0), pose = () => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion() }), p0 = pose(), p1 = pose(), E = new THREE.Euler();
 const topView = { x: PLAN.x, y: PLAN.y, d: 60 };
 function topFit(r) { // fit a rectangle of the plan into the free part of the screen
-  const w = r[2] - r[0], h = r[3] - r[1], sm = vw <= 820, L = 16, Rr = sm ? 16 : 250, Tt = 76, Bb = sm ? 100 : 40, aw = vw - L - Rr, ah = vh - Tt - Bb, W_ = portrait ? h : w, H_ = portrait ? w : h, mpp = Math.max(W_ / aw, H_ / ah), d = mpp * vh / 2 / Math.tan(cam.fov * Math.PI / 360);
+  const w = r[2] - r[0], h = r[3] - r[1], sm = vw <= 820, L = 16, Rr = sm ? 16 : 250, Tt = sm ? 148 : 76, Bb = sm ? 100 : 40, aw = vw - L - Rr, ah = vh - Tt - Bb, W_ = portrait ? h : w, H_ = portrait ? w : h, mpp = Math.max(W_ / aw, H_ / ah), d = mpp * vh / 2 / Math.tan(cam.fov * Math.PI / 360);
   let ox = (Rr - L) / 2 * mpp, oy = (Tt - Bb) / 2 * mpp; const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2; return portrait ? { x: cx + oy, y: cy - ox, d } : { x: cx + ox, y: cy + oy, d };
 }
 function topPose(p) { p.pos.copy(V(topView.x, topView.y, S.tz + topView.d)); E.set(-Math.PI / 2, 0, portrait ? -Math.PI / 2 : 0, 'YXZ'); p.quat.setFromEuler(E); return p; }
@@ -186,7 +186,7 @@ function overlays(i) {
   const f = FLOORS[i], k = PLAN.cam / (PLAN.cam - 2.96), px = x => PLAN.x + (x - PLAN.x) * k, py = y => PLAN.y + (y - PLAN.y) * k; $('labels').innerHTML = '';
   for (const id of f.units) {
     const u = UNITS[id], [a, b, c, d] = u.rect, s = new THREE.Shape([[a, b], [c, b], [c, d], [a, d]].map(p => new THREE.Vector2(px(p[0]), py(p[1]))));
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: u.k, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); m.position.z = f.z + .12; m.renderOrder = 32; m.userData = { id, o: .24 }; const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(s.getPoints().slice(0, 4).map(p => new THREE.Vector3(p.x, p.y, 0))), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, fog: false, toneMapped: false })); ln.renderOrder = 33; m.add(ln); W.add(m); uo.push(m);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: new THREE.Color(u.k).offsetHSL(0, .2, -.13), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); m.position.z = f.z + .12; m.renderOrder = 32; m.userData = { id, o: .22 }; const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(s.getPoints().slice(0, 4).map(p => new THREE.Vector3(p.x, p.y, 0))), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, fog: false, toneMapped: false })); ln.renderOrder = 33; m.add(ln); W.add(m); uo.push(m);
     const D = units[u.src || id], b_ = el('button'); b_.type = 'button'; b_.style.setProperty('--k', u.k); const q = el('b'); q.textContent = D.t.replace('Пентхаус, 3 комнаты', 'Пентхаус, 3 комн.'); b_.append(q, document.createTextNode(num(D.s))); b_.onpointerenter = () => hoverUnit(id); b_.onpointerleave = () => hoverUnit(null); b_.onfocus = () => hoverUnit(id); b_.onclick = () => openUnit(i, id); $('labels').append(b_); m.userData.b = b_; m.userData.c = V((px(a) + px(c)) / 2, (py(b) + py(d)) / 2 + (id === 'A' ? .3 : 0), f.z);
   } dirty = 5; place();
 }
@@ -215,7 +215,7 @@ const T = { scene: new THREE.Scene(), g: new THREE.Group(), cam: new THREE.Persp
 T.g.rotation.x = -Math.PI / 2; T.scene.add(T.g);
 function preload(src, i) {
   const k = src + i; if (T.cache.has(k)) return T.cache.get(k); const pt = units[src].pts[i]; if (!pt) return null;
-  const pr_ = Promise.all([tex(`p_${k}.jpg`, { raw: true, nomip: true }), bytes(`d_${k}.bin`)]).then(([t, b]) => {
+  const pr_ = Promise.all([tex(`p_${k}.jpg`, { raw: true, nomip: true, rep: true }), bytes(`d_${k}.bin`)]).then(([t, b]) => {
     const Wn = 192, H = 96, d = new Uint16Array(b), g = new THREE.BufferGeometry(), p = new Float32Array((Wn + 1) * (H + 1) * 3), ix = []; let n = 0;
     for (let j = 0; j <= H; j++) for (let c = 0; c <= Wn; c++) { const e = Math.PI / 2 - Math.PI * j / H, a = 2 * Math.PI * (c / Wn - .5), r = d[j * Wn + c % Wn] / 1000; p[n++] = Math.sin(a) * Math.cos(e) * r; p[n++] = Math.cos(a) * Math.cos(e) * r; p[n++] = Math.sin(e) * r; if (j < H && c < Wn) { const q = j * (Wn + 1) + c; ix.push(q, q + 1, q + Wn + 1, q + 1, q + Wn + 2, q + Wn + 1); } }
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(ix);
@@ -236,7 +236,7 @@ function arrived() { hash(`tour-${S.floor + 1}-${S.unit.toLowerCase()}-${T.i + 1
 async function walk(k) {
   if (T.busy || k === T.i || !T.cur) return; T.busy = true; const w = setTimeout(() => $('wait').hidden = false, 250); let m; try { m = await preload(T.src, k); } catch { clearTimeout(w); $('wait').hidden = true; T.busy = false; return; } clearTimeout(w); $('wait').hidden = true; if (S.st !== 'tour') return;
   const o = T.cur, a = world(o.position), b = world(m.position), y0 = T.yaw; o.renderOrder = 0; m.renderOrder = 1; m.material.uniforms.a.value = 0; T.g.add(m); T.vy = 0; const dist = a.distanceTo(b), far = dist > 6.5, y1 = units[T.src].pts[k][3] * (T.mx ? -1 : 1), dy = ((y1 - y0 + 540) % 360) - 180;
-  run(clamp(500 + dist * 190, 900, 1900), (e, t) => { if (far) T.cam.position.copy(t < .5 ? a : b); else T.cam.position.lerpVectors(a, b, e); m.material.uniforms.a.value = smooth(.2, .8, t); T.yaw = y0 + dy * e * .6; }, () => { T.g.remove(o); T.cur = m; T.i = k; m.renderOrder = 0; arrived(); });
+  run(clamp(500 + dist * 190, 900, 1900), (e, t) => { if (far) T.cam.position.copy(t < .5 ? a : b); else T.cam.position.lerpVectors(a, b, e); m.material.uniforms.a.value = smooth(.2, .8, t); T.yaw = y0 + dy * e; }, () => { T.g.remove(o); T.cur = m; T.i = k; m.renderOrder = 0; arrived(); });
 }
 function closeTour() { if (tween) { tween.dead = true; tween = null; } T.busy = false; T.cur = null; T.g.clear(); $('tour').hidden = true; $('spots').innerHTML = ''; }
 const fw = new THREE.Vector3(); function tourFrame() {
@@ -288,7 +288,7 @@ function frame(now) {
   if (S.st === 'unit' && !$('unit').hidden) return;
   if (S.st === 'house' && !tween) { if (!calm && !ptr.size && S.hov < 0 && S.sel < 0) orb.taz += dt * .9; const k = 1 - Math.exp(-dt * 7); orb.az += (orb.taz - orb.az) * k; orb.el += (orb.tel - orb.el) * k; orb.d += (orb.td - orb.d) * k; orbPose(orb, p1); cam.position.copy(p1.pos); cam.quaternion.copy(p1.quat); dirty = 3; }
   for (const f of FLOORS) { const u = f.mesh.material.uniforms.a, i = f.mesh.userData.i, t = S.st === 'house' && (i === S.hov || i === S.sel) ? 1 : 0; u.value += (t - u.value) * (1 - Math.exp(-dt * 11)); f.mesh.visible = u.value > .01; }
-  for (const m of uo) { const t = m.userData.id === S.uh ? .6 : m.userData.o; m.material.opacity += (t - m.material.opacity) * (1 - Math.exp(-dt * 10)); m.children[0].material.opacity = m.userData.id === S.uh ? 1 : .45; }
+  for (const m of uo) { const t = m.userData.id === S.uh ? .58 : m.userData.o; m.material.opacity += (t - m.material.opacity) * (1 - Math.exp(-dt * 10)); m.children[0].material.opacity = m.userData.id === S.uh ? 1 : .45; }
   if (S.st === 'floor' && !tween && dirty-- <= 0) return;
   U.time.value += dt; R.render(scene, cam);
   if (S.st === 'house' && !tween) { slow = slow * .95 + (dt > .03 ? .05 : 0); if (slow > .8 && pr > 1) { pr = Math.max(1, pr - .35); slow = 0; size(); } }
