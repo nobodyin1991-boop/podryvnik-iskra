@@ -38,12 +38,16 @@ let pr = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2), vw = 1, vh = 1, port
 function fail(t) { $('err').textContent = t; $('err').hidden = false; }
 
 // ------------------------------------------------------------------ loading
-let got = 0; const TOTAL = { v: 14e6 }; const wait = [];
+let got = 0; const TOTAL = { v: 9.5e6 }; const wait = [];
 function progress(n) { got += n; const p = Math.min(99, got / TOTAL.v * 100); document.querySelector('#bar i').style.width = p + '%'; $('pct').textContent = `Загружаем дом, ${(got / 1e6).toFixed(1).replace('.', ',')} МБ`; }
 async function bytes(u) {
   const r = await fetch(A + u); if (!r.ok) throw Error(u + ' ' + r.status); if (!r.body) { const b = await r.arrayBuffer(); progress(b.byteLength); return b; }
   const rd = r.body.getReader(), c = []; let n = 0; for (; ;) { const { done, value } = await rd.read(); if (done) break; c.push(value); n += value.length; progress(value.length); }
   const o = new Uint8Array(n); n = 0; for (const x of c) { o.set(x, n); n += x.length; } return o.buffer;
+}
+async function bin(u) { // gzip + base64 in a JSON string, see build/b64.py
+  const s = atob(new TextDecoder().decode(await bytes(u + '.b.json')).slice(1, -1)), b = new Uint8Array(s.length); for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i);
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 const json = async u => JSON.parse(new TextDecoder().decode(await bytes(u)));
 async function tex(u, o = {}) {
@@ -85,7 +89,7 @@ async function buildExterior() {
   const elev = {}; await Promise.all(['typS', 'typN', 'typW', 'typE', 'gndS', 'gndN', 'gndW', 'gndE', 'topS', 'topN', 'topW'].map(async n => elev[n] = await tex(`el_${n}.jpg`)));
   const parts = ['BLD', 'BLD_glass', 'BLD_elev', 'BLD_emit', 'PROP', 'PROP_emit', 'SITE', 'SITE_emit', 'LEAF', 'OUT'];
   await Promise.all(parts.map(async p => {
-    const [list, buf] = await Promise.all([json(`g_${p}.json`), bytes(`g_${p}.bin`)]);
+    const [list, buf] = await Promise.all([json(`g_${p}.json`), bin(`g_${p}`)]);
     for (const m of list) {
       const n = m.n, u16 = new Uint16Array(buf, m.off, n * 12), i8 = new Int8Array(buf, m.off, n * 24), pos = new Float32Array(n * 3), nor = new Int8Array(n * 3), uv = new Float32Array(n * 2), ex = new Uint16Array(n * (m.vc ? 3 : 2));
       for (let i = 0; i < n; i++) {
@@ -202,7 +206,7 @@ function openUnit(i, id) {
     $('dots').innerHTML = ''; D.pts.forEach((p, k) => { const b = el('button', '', '<i></i>'), s = el('span'); s.textContent = p[0]; b.type = 'button'; b.setAttribute('aria-label', 'Тур: ' + p[0]); b.append(s); const [x, y] = D.doll.pts[k]; b.style.left = (u.mx ? 1 - x : x) * 100 + '%'; b.style.top = y * 100 + '%'; b.onclick = () => openTour(k); $('dots').append(b); });
   };
   if (S.top && uo.length) { const a = { ...topView }, b = topFit(u.rect); run(750, e => { topView.x = mixn(a.x, b.x, e); topView.y = mixn(a.y, b.y, e); topView.d = mixn(a.d, b.d, e); topPose(p1); cam.position.copy(p1.pos); cam.quaternion.copy(p1.quat); }, show); } else show();
-  preload(src, 0);
+  preload(src, 0)?.catch(() => { });
 }
 function back() {
   if (S.st === 'tour') { closeTour(); $('unit').hidden = true; openUnit(S.floor, S.unit); }
@@ -215,7 +219,7 @@ const T = { scene: new THREE.Scene(), g: new THREE.Group(), cam: new THREE.Persp
 T.g.rotation.x = -Math.PI / 2; T.scene.add(T.g);
 function preload(src, i) {
   const k = src + i; if (T.cache.has(k)) return T.cache.get(k); const pt = units[src].pts[i]; if (!pt) return null;
-  const pr_ = Promise.all([tex(`p_${k}.jpg`, { raw: true, nomip: true, rep: true }), bytes(`d_${k}.bin`)]).then(([t, b]) => {
+  const pr_ = Promise.all([tex(`p_${k}.jpg`, { raw: true, nomip: true, rep: true }), bin(`d_${k}`)]).then(([t, b]) => {
     const Wn = 192, H = 96, d = new Uint16Array(b), g = new THREE.BufferGeometry(), p = new Float32Array((Wn + 1) * (H + 1) * 3), ix = []; let n = 0;
     for (let j = 0; j <= H; j++) for (let c = 0; c <= Wn; c++) { const e = Math.PI / 2 - Math.PI * j / H, a = 2 * Math.PI * (c / Wn - .5), r = d[j * Wn + c % Wn] / 1000; p[n++] = Math.sin(a) * Math.cos(e) * r; p[n++] = Math.cos(a) * Math.cos(e) * r; p[n++] = Math.sin(e) * r; if (j < H && c < Wn) { const q = j * (Wn + 1) + c; ix.push(q, q + 1, q + Wn + 1, q + 1, q + Wn + 2, q + Wn + 1); } }
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setIndex(ix);
