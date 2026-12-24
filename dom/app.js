@@ -21,7 +21,7 @@ const FLOORS = [
 // rect: x0, y0, x1, y1 on the floor; src: whose renders are used; mx: mirrored
 const UNITS = {
   A: { rect: [-4, -8.7, 4, .6], k: '#bfe0b4' }, B: { rect: [-14, -8.7, -4, 6.5], k: '#fbc7a2' }, C: { rect: [4, -8.7, 15.5, 6.5], k: '#b3d3f2' },
-  P: { rect: [-14, -8.6, 0, 6.5], k: '#fbc7a2' }, P2: { rect: [0, -8.6, 14, 6.5], k: '#b3d3f2', src: 'P', mx: true },
+  P: { rect: [-14, -8.6, 0, 6.5], poly: [[-14, -8.6], [0, -8.6], [0, .6], [-4, .6], [-4, 6.5], [-14, 6.5]], k: '#fbc7a2' }, P2: { rect: [0, -8.6, 14, 6.5], poly: [[0, -8.6], [15.2, -8.6], [15.2, 6.5], [4, 6.5], [4, .6], [0, .6]], k: '#b3d3f2', src: 'P', mx: true },
   LB: { rect: [-4, -6.5, 4, .6], k: '#f7e2a4' }, LG: { rect: [-14, -6.5, -4, 6.5], k: '#fbc7a2' }, FT: { rect: [4, -6.5, 15.5, -.2], k: '#bfe0b4' }, SP: { rect: [4, -.2, 15.5, 6.5], k: '#a9e0e4' },
 };
 const PLAN = { w: 33.4, h: 19.4, x: .75, y: -1.05, cam: 80 };
@@ -189,8 +189,8 @@ async function openFloor(i) {
 function overlays(i) {
   const f = FLOORS[i], k = PLAN.cam / (PLAN.cam - 2.96), px = x => PLAN.x + (x - PLAN.x) * k, py = y => PLAN.y + (y - PLAN.y) * k; $('labels').innerHTML = '';
   for (const id of f.units) {
-    const u = UNITS[id], [a, b, c, d] = u.rect, s = new THREE.Shape([[a, b], [c, b], [c, d], [a, d]].map(p => new THREE.Vector2(px(p[0]), py(p[1]))));
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: new THREE.Color(u.k).offsetHSL(0, .2, -.13), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); m.position.z = f.z + .12; m.renderOrder = 32; m.userData = { id, o: .22 }; const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(s.getPoints().slice(0, 4).map(p => new THREE.Vector3(p.x, p.y, 0))), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, fog: false, toneMapped: false })); ln.renderOrder = 33; m.add(ln); W.add(m); uo.push(m);
+    const u = UNITS[id], [a, b, c, d] = u.rect, ring = (u.poly || [[a, b], [c, b], [c, d], [a, d]]).map(p => new THREE.Vector2(px(p[0]), py(p[1]))), s = new THREE.Shape(ring);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: new THREE.Color(u.k).offsetHSL(0, .2, -.13), transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); m.position.z = f.z + .12; m.renderOrder = 32; m.userData = { id, o: .22 }; const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring.map(p => new THREE.Vector3(p.x, p.y, 0))), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, fog: false, toneMapped: false })); ln.renderOrder = 33; m.add(ln); W.add(m); uo.push(m);
     const D = units[u.src || id], b_ = el('button'); b_.type = 'button'; b_.style.setProperty('--k', u.k); const q = el('b'); q.textContent = D.t.replace('Пентхаус, 3 комнаты', 'Пентхаус, 3 комн.'); b_.append(q, document.createTextNode(num(D.s))); b_.onpointerenter = () => hoverUnit(id); b_.onpointerleave = () => hoverUnit(null); b_.onfocus = () => hoverUnit(id); b_.onclick = () => openUnit(i, id); $('labels').append(b_); m.userData.b = b_; m.userData.c = V((px(a) + px(c)) / 2, (py(b) + py(d)) / 2 + (id === 'A' ? .3 : 0), f.z);
   } dirty = 5; place();
 }
