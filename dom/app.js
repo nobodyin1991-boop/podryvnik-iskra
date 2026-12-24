@@ -70,7 +70,7 @@ async function buildExterior() {
   const LMC = THREE.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= getIBLIrradiance\( geometryNormal \);/, '');
   const mats = m => {
     const cp = [clip];
-    if (m.elev) return new THREE.MeshBasicMaterial({ map: elev[m.elev], color: new THREE.Color(3.1, 3.0, 2.9), clippingPlanes: cp, fog: false, side: THREE.DoubleSide });
+    if (m.elev) return new THREE.MeshBasicMaterial({ map: elev[m.elev], color: new THREE.Color(3.25, 2.7, 2.1), clippingPlanes: cp, fog: false, side: THREE.DoubleSide });
     if (m.emit) return new THREE.MeshBasicMaterial({ color: new THREE.Color(...m.emit).multiplyScalar(.45), clippingPlanes: cp, fog: false });
     if (m.name === 'glass') return new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, clipping: true, clippingPlanes: cp,
