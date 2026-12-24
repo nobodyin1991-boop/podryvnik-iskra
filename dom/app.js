@@ -21,7 +21,7 @@ const FLOORS = [
 // rect: x0, y0, x1, y1 on the floor; src: whose renders are used; mx: mirrored
 const UNITS = {
   A: { rect: [-4, -8.7, 4, .6], k: '#bfe0b4' }, B: { rect: [-14, -8.7, -4, 6.5], k: '#fbc7a2' }, C: { rect: [4, -8.7, 15.5, 6.5], k: '#b3d3f2' },
-  P: { rect: [-14, -8.6, 0, 6.5], k: '#f6bcc2' }, P2: { rect: [0, -8.6, 14, 6.5], k: '#d2c3f0', src: 'P', mx: true },
+  P: { rect: [-14, -8.6, 0, 6.5], k: '#fbc7a2' }, P2: { rect: [0, -8.6, 14, 6.5], k: '#b3d3f2', src: 'P', mx: true },
   LB: { rect: [-4, -6.5, 4, .6], k: '#f7e2a4' }, LG: { rect: [-14, -6.5, -4, 6.5], k: '#fbc7a2' }, FT: { rect: [4, -6.5, 15.5, -.2], k: '#bfe0b4' }, SP: { rect: [4, -.2, 15.5, 6.5], k: '#a9e0e4' },
 };
 const PLAN = { w: 33.4, h: 19.4, x: .75, y: -1.05, cam: 80 };
