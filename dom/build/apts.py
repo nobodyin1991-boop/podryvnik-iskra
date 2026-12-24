@@ -275,8 +275,7 @@ def balcony(x0, x1, d=2.2, top=True):
     y = -6.5; box((x0 + x1) / 2, y - d / 2 - .08, -.06, x1 - x0, d - .16, .06, P['deck'], uv='world', grain=0)
     box((x0 + x1) / 2, y - d + .04, -.36, x1 - x0 + .1, .1, .34, P['white']); box((x0 + x1) / 2, y - d + .07, 0, x1 - x0, .014, 1.06, P['glass'], name='GLASS'); box((x0 + x1) / 2, y - d + .07, 1.06, x1 - x0, .04, .03, P['bronze'])
     if top:
-        box((x0 + x1) / 2, y - d / 2, 3.1, x1 - x0, d, .3, P['oakf'], uv='world', grain=0)
-        c = _col[0]; coll('CEIL'); [down(x0 + 1.2 + i * 1.9, y - d / 2, 3.09, 7) for i in range(int((x1 - x0 - 1) / 1.9))]; _col[0] = c
+        c = _col[0]; coll('CEIL'); box((x0 + x1) / 2, y - d / 2, 3.1, x1 - x0, d, .3, P['oakf'], uv='world', grain=0); [down(x0 + 1.2 + i * 1.9, y - d / 2, 3.09, 7) for i in range(int((x1 - x0 - 1) / 1.9))]; _col[0] = c
 
 
 def prep():
@@ -304,7 +303,7 @@ def fifth():
     for x0, y0, x1, y1 in ((-14, -8.6, 0, -8.6), (0, -8.6, 15.5, -8.6), (-14, -8.6, -14, 6.5), (15.5, -8.6, 15.5, 6.5)):
         L = math.hypot(x1 - x0, y1 - y0)
         with at(x0, y0, 0, 0 if y0 == y1 else 90): box(L / 2, 0, -.36, L, .16, .4, P['white']); box(L / 2, 0, .04, L, .014, 1.04, P['glass'], name='GLASS'); box(L / 2, 0, 1.08, L, .04, .03, P['bronze'])
-    box(0, -5.35, 3.1, 25, 1.7, .3, P['oakf'], uv='world', grain=0)
+    c_ = _col[0]; coll('CEIL'); box(0, -5.35, 3.1, 25, 1.7, .3, P['oakf'], uv='world', grain=0); _col[0] = c_
     c = _col[0]; coll('CEIL'); [down(-11.2 + i * 1.9, -5.4, 3.09, 8) for i in range(13)]; _col[0] = c
     for s in (-1, 1):
         with at(s * 6.4, -6.5): outdoor_sofa()

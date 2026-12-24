@@ -190,7 +190,7 @@ function overlays(i) {
     const D = units[u.src || id], b_ = el('button'); b_.type = 'button'; b_.style.setProperty('--k', u.k); const q = el('b'); q.textContent = D.t.replace('Пентхаус, 3 комнаты', 'Пентхаус, 3 комн.'); b_.append(q, document.createTextNode(num(D.s))); b_.onpointerenter = () => hoverUnit(id); b_.onpointerleave = () => hoverUnit(null); b_.onfocus = () => hoverUnit(id); b_.onclick = () => openUnit(i, id); $('labels').append(b_); m.userData.b = b_; m.userData.c = V((px(a) + px(c)) / 2, (py(b) + py(d)) / 2 + (id === 'A' ? .3 : 0), f.z);
   } dirty = 5; place();
 }
-const tmp = new THREE.Vector3(); function place() { for (const m of uo) { tmp.copy(m.userData.c).project(cam); const b = m.userData.b; b.style.transform = `translate(${((tmp.x * .5 + .5) * vw).toFixed(1)}px,${((-tmp.y * .5 + .5) * vh).toFixed(1)}px) translate(-50%,-50%)`; } }
+const tmp = new THREE.Vector3(); function place() { cam.updateMatrixWorld(); for (const m of uo) { tmp.copy(m.userData.c).project(cam); const b = m.userData.b; b.style.transform = `translate(${((tmp.x * .5 + .5) * vw).toFixed(1)}px,${((-tmp.y * .5 + .5) * vh).toFixed(1)}px) translate(-50%,-50%)`; } }
 function hoverUnit(id) { if (S.uh === id) return; S.uh = id; for (const m of uo) m.userData.b.classList.toggle('on', m.userData.id === id); $('gl').style.cursor = id ? 'pointer' : ''; dirty = 40; }
 
 function openUnit(i, id) {
