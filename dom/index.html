@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Дом «Амбра»</title>
+<meta name="claude:search" content="Интерактивная 3D-презентация бутикового дома на пять этажей у моря в вечернем свете. Камера спускается сквозь облака к дому, зритель выбирает этаж, затем квартиру на планировке и ходит по интерьеру в 360-градусном туре. Также: 3D-тур по квартире, шахматка, презентация жилого комплекса.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1412">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body data-state="load">
+<canvas id="gl" aria-label="Трёхмерная модель дома. Этаж можно выбрать в списке этажей."></canvas>
+<div id="mist"></div>
+
+<header>
+  <button id="back" type="button" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="backt">К дому</span></button>
+  <p id="brand">Амбра</p>
+</header>
+
+<div id="load"><h1>Амбра</h1><p>Дом на пять этажей у моря</p><div id="bar"><i></i></div><small id="pct">Загружаем дом</small></div>
+
+<section id="hint"><h1 id="ht">Выберите этаж</h1><p id="hp">Поверните дом и наведите на этаж</p></section>
+<button id="skip" type="button">Пропустить пролёт</button>
+<nav id="floors" aria-label="Этажи"></nav>
+<div id="open" hidden><span></span><button type="button">Открыть этаж</button></div>
+<div id="labels"></div>
+
+<main id="unit" hidden>
+  <figure id="doll"><div id="dollbox"><img alt="Объёмная планировка"><div id="dots"></div></div></figure>
+  <article>
+    <p id="uf"></p><h2 id="ut"></h2><p id="us"></p>
+    <button id="start" type="button">Войти в 3D-тур</button>
+    <ul id="rooms"></ul><p id="note"></p>
+  </article>
+</main>
+
+<div id="tour" hidden>
+  <div id="spots"></div>
+  <div id="map"><div id="mapi"></div><svg id="cone" viewBox="-20 -20 40 40"><path d="M0 0L-11 -17A20 20 0 0 1 11 -17Z"/><circle r="4.5"/></svg></div>
+  <div id="chips" role="group" aria-label="Точки тура"></div>
+  <button id="full" type="button" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <p id="wait" hidden>Открываем комнату</p>
+</div>
+<p id="err" hidden></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>
